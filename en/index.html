@@ -7396,6 +7396,10 @@ async function toggleBusqueda(id) {
           "Reemplazar CV":"Replace resume",
           "Subir CV":"Upload resume",
           "Generar CV con IA":"Generate resume with AI",
+          "Crear mi CV":"Create my CV",
+          "Localidad":"Location",
+          "Portfolio / sitio web":"Portfolio / Website",
+          "Puesto objetivo":"Target role",
           "Editar mis datos":"Edit my details",
           "Editar datos personales":"Edit personal details",
           "Editar datos de la empresa":"Edit company details",
@@ -7553,12 +7557,17 @@ async function toggleBusqueda(id) {
           return value.replace(translationPattern,source=>translationMap.get(source));
         }
         function visit(node){
-          if(node.nodeType===Node.TEXT_NODE){const next=translate(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;return;}
+          if(node.nodeType===Node.TEXT_NODE){
+            // Never translate text entered by the user in form controls.
+            if(node.parentElement&&["INPUT","TEXTAREA"].includes(node.parentElement.tagName))return;
+            const next=translate(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;return;
+          }
           if(node.nodeType!==Node.ELEMENT_NODE)return;
-          // Keep the language control outside automatic text replacement.
+          // Keep the language control and editable fields outside automatic text replacement.
           if(node.classList&&node.classList.contains("locale-switcher"))return;
-          if(["SCRIPT","STYLE","NOSCRIPT"].includes(node.tagName))return;
-          for(const attr of ["placeholder","aria-label","title","alt"]){if(node.hasAttribute(attr)){const value=node.getAttribute(attr),next=translate(value);if(next!==value)node.setAttribute(attr,next);}}
+          if(["SCRIPT","STYLE","NOSCRIPT","INPUT","TEXTAREA"].includes(node.tagName))return;
+          // Placeholders are authored text and must remain exactly as provided.
+          for(const attr of ["aria-label","title","alt"]){if(node.hasAttribute(attr)){const value=node.getAttribute(attr),next=translate(value);if(next!==value)node.setAttribute(attr,next);}}
           if(node.tagName==="TITLE"){const next=translate(node.textContent);if(next!==node.textContent)node.textContent=next;}
           node.childNodes.forEach(visit);
         }

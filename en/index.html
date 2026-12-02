@@ -7558,12 +7558,16 @@ async function toggleBusqueda(id) {
         }
         function visit(node){
           if(node.nodeType===Node.TEXT_NODE){
-            // Never translate text entered by the user in form controls.
-            if(node.parentElement&&["INPUT","TEXTAREA"].includes(node.parentElement.tagName))return;
+            // Preserve user-entered text and all content of the generated CV.
+            if(node.parentElement&&(
+              ["INPUT","TEXTAREA"].includes(node.parentElement.tagName)||
+              node.parentElement.closest("#cv-paper")
+            ))return;
             const next=translate(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;return;
           }
           if(node.nodeType!==Node.ELEMENT_NODE)return;
-          // Keep the language control and editable fields outside automatic text replacement.
+          // Keep the language control, editable fields, and generated CV outside automatic translation.
+          if(node.closest&&node.closest("#cv-paper"))return;
           if(node.classList&&node.classList.contains("locale-switcher"))return;
           if(["SCRIPT","STYLE","NOSCRIPT","INPUT","TEXTAREA"].includes(node.tagName))return;
           // Placeholders are authored text and must remain exactly as provided.
